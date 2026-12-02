@@ -13,6 +13,9 @@ on:
 
 jobs:
   test-pimcore-skeleton:
+    # Fork pull requests get their own check name, because their run skips the
+    # installation and the tests (see the notice step below).
+    name: ${{ github.event.pull_request.head.repo.fork && 'test-pimcore-skeleton (fork, installation and tests skipped)' || 'test-pimcore-skeleton' }}
     if: github.repository == 'pimcore/skeleton'
     runs-on: ubuntu-latest
     steps:
@@ -66,7 +69,30 @@ jobs:
         cd sample-project/
         docker compose config -q
 
+    # Pull requests from forks get no repository secrets, so the installer has no
+    # product registration values there. The steps that need them are skipped on
+    # fork pull requests instead of failing with an unrelated product key error.
+    - name: Explain the skipped steps on pull requests from forks
+      if: ${{ github.event.pull_request.head.repo.fork }}
+      run: |
+        echo "::warning title=Installation and tests were not run::Pull request from a fork: the installation and the Codeception tests were skipped. See the job summary."
+        cat >> "$GITHUB_STEP_SUMMARY" <<'EOF'
+        ### Installation and tests were not run
+
+        This pull request comes from a fork. GitHub does not pass repository secrets to
+        pull requests from forks, and the Pimcore installer needs the product registration
+        values. The installation and all steps that need it, such as the tests, were
+        skipped. This check only covers creating the project and the compose file.
+
+        **Maintainers:** do not merge a fork pull request that changes more than documentation
+        on this result alone. Review the changes, then push the same commits unchanged to a
+        branch in this repository and open a pull request from it, so this workflow runs with
+        the secrets. When it is green, check that the original pull request still points to
+        the commit you tested, merge it, then close the copy and delete its branch.
+        EOF
+
     - name: Test pimcore installation
+      if: ${{ !github.event.pull_request.head.repo.fork }}
       env:
         PIMCORE_INSTANCE_IDENTIFIER: ${{ secrets.PIMCORE_CI_INSTANCE_IDENTIFIER }}
         PIMCORE_ENCRYPTION_SECRET: ${{ secrets.PIMCORE_CI_ENCRYPTION_SECRET }}
@@ -125,6 +151,7 @@ jobs:
         test "${keys}" -gt 0
 
     - name: Run codeception tests
+      if: ${{ !github.event.pull_request.head.repo.fork }}
       env:
         PIMCORE_INSTANCE_IDENTIFIER: ${{ secrets.PIMCORE_CI_INSTANCE_IDENTIFIER }}
         PIMCORE_ENCRYPTION_SECRET: ${{ secrets.PIMCORE_CI_ENCRYPTION_SECRET }}
