@@ -134,6 +134,7 @@ jobs:
           -- php vendor/bin/pimcore-install --install-profile=App\\Installer\\SkeletonProfile --no-interaction
 
     - name: Verify the Pimcore cache is served by Valkey
+      if: ${{ !github.event.pull_request.head.repo.fork }}
       run: |
         # Echo commands and terminate on first error
         set -ex
