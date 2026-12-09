@@ -14,16 +14,26 @@
   "minimum-stability": "dev",
   "require": {
     "php": "~8.4.0 || ~8.5.0",
-    "pimcore/pimcore": "2026.x-dev as 2026.99",
-    "pimcore/platform-version": "2026.x-dev as 2026.99",
-    "pimcore/opensearch-client": "2026.x-dev as 2026.99",
-    "pimcore/elasticsearch-client": "2026.x-dev as 2026.99",
+    "pimcore/pimcore": "*",
+    "pimcore/platform-version": "~2026.4.0",
+    "pimcore/opensearch-client": "*",
+    "pimcore/elasticsearch-client": "*",
     "pimcore/quill-bundle": "*",
     "pimcore/studio-ui-bundle": "*",
     "pimcore/studio-backend-bundle": "*",
     "symfony/amqp-messenger": "^7.4",
     "symfony/dotenv": "^7.4",
     "symfony/runtime": "^7.4"
+  },
+  "conflict": {
+    "pimcore/elasticsearch-client": "<2026.4 || 2026.x-dev",
+    "pimcore/generic-data-index-bundle": "<2026.4 || 2026.x-dev",
+    "pimcore/opensearch-client": "<2026.4 || 2026.x-dev",
+    "pimcore/pimcore": "<2026.4 || 2026.x-dev",
+    "pimcore/quill-bundle": "<2026.4 || 2026.x-dev",
+    "pimcore/static-resolver-bundle": "<2026.4 || 2026.x-dev",
+    "pimcore/studio-backend-bundle": "<2026.4 || 2026.x-dev",
+    "pimcore/studio-ui-bundle": "<2026.4 || 2026.x-dev"
   },
   "require-dev": {
     "codeception/codeception": "^5.3",
